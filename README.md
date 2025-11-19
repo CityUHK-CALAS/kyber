@@ -11,11 +11,39 @@ of the [NIST PQC](https://csrc.nist.gov/projects/post-quantum-cryptography) stan
 
 ## Build instructions
 
-The implementations contain several test and benchmarking programs and a Makefile to facilitate compilation.
+The implementations contain several test and benchmarking programs.  The repository now provides a CMake-based
+build that can drive all targets while the original Makefiles remain available for legacy workflows.
+
+### Building with CMake
+
+```sh
+cmake -S . -B build
+cmake --build build
+```
+
+The default configuration builds the reference implementation together with the functional tests and shared
+libraries.  Additional options can be toggled via `-D` flags:
+
+* `KYBER_BUILD_REF` (default: `ON`) – build the reference implementation.
+* `KYBER_BUILD_AVX2` (default: `OFF`) – build the AVX2-optimized implementation (requires an AVX2-capable toolchain).
+* `KYBER_BUILD_NIST_KAT` (default: `OFF`) – build the NIST KAT generators; this option requires OpenSSL and is
+  only supported for the reference implementation.
+
+CTest is enabled automatically, so the functional tests can be executed with
+
+```sh
+cmake --build build --target test
+```
+
+or equivalently `ctest --test-dir build`.
+
+### Legacy Makefiles
+
+The original Makefiles and helper scripts are still present for compatibility.
 
 ### Prerequisites
 
-Some of the test programs require [OpenSSL](https://openssl.org). 
+Some of the test programs require [OpenSSL](https://openssl.org).
 If the OpenSSL header files and/or shared libraries do not lie in one of the standard locations on your system, 
 it is necessary to specify their location via compiler and linker flags in the environment variables `CFLAGS`, `NISTFLAGS`, and `LDFLAGS`.
 
@@ -31,9 +59,9 @@ export LDFLAGS="-L/usr/local/opt/openssl@1.1/lib"
 ```
 before compilation to add the OpenSSL header and library locations to the respective search paths.
 
-### Building all binaries
+### Building all binaries with Make
 
-To compile the test and benchmarking programs on Linux or macOS, go to the `ref/` or `avx2/` directory and run
+To compile the test and benchmarking programs on Linux or macOS using Make, go to the `ref/` or `avx2/` directory and run
 ```sh
 make
 ```
